@@ -9,3 +9,13 @@ class MelodyGenerationService(ABC):
     @abstractmethod
     def save_melody(self, melody: List[str], file_name: str = "mel.mid") -> None:
         pass
+
+class PreprocessingService(ABC):
+    @abstractmethod
+    def run(self) -> None:
+        pass
+
+class TrainingService(ABC):
+    @abstractmethod
+    def run(self, output_units: int, num_units: list[int], epochs: int, stop_flag, update_plots_callback) -> None:
+        pass

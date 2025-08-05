@@ -3,7 +3,8 @@ import threading
 from PyQt5.QtWidgets import QLabel, QTextEdit, QVBoxLayout, QWidget, QPushButton
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
-from backend.preprocess import main as preprocessMain
+from backend.services import DefaultPreprocessingService
+
 
 class EmittingStream(QObject):
     textWritten = pyqtSignal(str)
@@ -20,6 +21,8 @@ class PreprocessingTab(QWidget):
         self.thread = None
         self.outputFile = None
         self.lineCounter = 0  # Initialize the line counter
+        self.preprocessing_service = preprocessing_service or DefaultPreprocessingService()
+
 
         # Layout for the second tab
         tab2_layout = QVBoxLayout(self)
@@ -58,9 +61,10 @@ class PreprocessingTab(QWidget):
     def run_preprocess(self):
         sys.stdout = self.stdout_stream
         try:
-            preprocessMain()
+            self.preprocessing_service.run()
         finally:
             sys.stdout = self.old_stdout
+
 
     def __del__(self):
         # Restore stdout
