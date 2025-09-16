@@ -1,5 +1,6 @@
 from PyQt5.QtCore import QObject, pyqtSignal
 
+
 class EmittingStream(QObject):
     textWritten = pyqtSignal(str)
 
