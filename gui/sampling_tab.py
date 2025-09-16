@@ -5,15 +5,7 @@ from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from backend.melodygenerator import MelodyGenerator
 from backend.melodygenerator import SEQUENCE_LENGTH
-
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
+from gui.utils import EmittingStream
 
 class SamplingTab(QWidget):
     def __init__(self):

@@ -7,15 +7,7 @@ from backend.train import train as trainMain
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
+from gui.utils import EmittingStream
 
 class TrainingTab(QWidget):
     def __init__(self):

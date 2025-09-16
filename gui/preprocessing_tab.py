@@ -4,15 +4,7 @@ from PyQt5.QtWidgets import QLabel, QTextEdit, QVBoxLayout, QWidget, QPushButton
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from backend.preprocess import main as preprocessMain
-
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
+from gui.utils import EmittingStream
 
 class PreprocessingTab(QWidget):
     def __init__(self):
