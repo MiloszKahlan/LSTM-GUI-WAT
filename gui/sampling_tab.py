@@ -3,7 +3,7 @@ import threading
 from PyQt5.QtWidgets import QLabel, QLineEdit, QTextEdit, QVBoxLayout, QWidget, QPushButton
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
-from backend.melodygenerator import MelodyGenerator
+from backend.services import DefaultMelodyService
 from backend.melodygenerator import SEQUENCE_LENGTH
 
 class EmittingStream(QObject):
@@ -18,7 +18,8 @@ class EmittingStream(QObject):
 class SamplingTab(QWidget):
     def __init__(self):
         super().__init__()
-        
+        self.melody_service = melody_service or DefaultMelodyService()
+
 
         # Layout for the tab
         tab_layout = QVBoxLayout(self)
@@ -80,10 +81,9 @@ class SamplingTab(QWidget):
     def run_generate_melody(self, seed, num_steps, temperature):
         sys.stdout = self.stdout_stream
         try:
-            mg = MelodyGenerator()
-            melody = mg.generate_melody(seed, num_steps, SEQUENCE_LENGTH, temperature)
+            melody = self.melody_service.generate_melody(seed, num_steps, SEQUENCE_LENGTH, temperature)
             print(melody)
-            mg.save_melody(melody)
+            self.melody_service.save_melody(melody)
         finally:
             sys.stdout = self.old_stdout
 

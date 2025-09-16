@@ -3,7 +3,7 @@ import threading
 from PyQt5.QtWidgets import QLabel, QLineEdit, QTextEdit, QVBoxLayout, QHBoxLayout, QWidget, QPushButton
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
-from backend.train import train as trainMain
+from backend.services import DefaultTrainingService
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
@@ -20,6 +20,7 @@ class EmittingStream(QObject):
 class TrainingTab(QWidget):
     def __init__(self):
         super().__init__()
+        self.training_service = training_service or DefaultTrainingService()
         self.thread = None
         self.stop_flag = threading.Event()  # Event to signal the stop of the training
 
@@ -115,9 +116,16 @@ class TrainingTab(QWidget):
 
         sys.stdout = self.stdout_stream
         try:
-            trainMain(output_units=output_units, num_units=lstm_size, epochs=max_epochs, stop_flag=self.stop_flag, update_plots_callback=self.update_plots)
+            self.training_service.run(
+                output_units=output_units,
+                num_units=lstm_size,
+                epochs=max_epochs,
+                stop_flag=self.stop_flag,
+                update_plots_callback=self.update_plots
+            )
         finally:
             sys.stdout = self.old_stdout
+
 
     def update_plots(self, epoch, train_loss, train_accuracy, val_loss, val_accuracy):
         self.train_losses.append(train_loss)
