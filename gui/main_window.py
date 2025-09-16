@@ -15,12 +15,12 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
 
         # Create the tab for preprocessing
-        self.trainingTab = PreprocessingTab()
-        self.tabs.addTab(self.trainingTab, "Preprocessing")
+        self.preprocessingTab = PreprocessingTab()
+        self.tabs.addTab(self.preprocessingTab, "Preprocessing")
 
         # Create the tab for training
-        self.samplingTab = TrainingTab()
-        self.tabs.addTab(self.samplingTab, "Training")
+        self.trainingTab = TrainingTab()
+        self.tabs.addTab(self.trainingTab, "Training")
 
         # Create the tab for sampling
         self.samplingTab = SamplingTab()
