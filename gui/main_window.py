@@ -3,11 +3,12 @@ from gui.training_tab import TrainingTab
 from gui.sampling_tab import SamplingTab
 from gui.preprocessing_tab import PreprocessingTab
 
+
 class MainWindow(QMainWindow):
     def __init__(self):
-        super().__init__()        
+        super().__init__()
 
-        self.setWindowTitle('Training Monitor')
+        self.setWindowTitle("Training Monitor")
         self.setGeometry(10, 10, 1200, 600)  # Adjust the main window size
 
         # Create the tab widget
@@ -15,12 +16,12 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
 
         # Create the tab for preprocessing
-        self.trainingTab = PreprocessingTab()
-        self.tabs.addTab(self.trainingTab, "Preprocessing")
+        self.preprocessingTab = PreprocessingTab()
+        self.tabs.addTab(self.preprocessingTab, "Preprocessing")
 
         # Create the tab for training
-        self.samplingTab = TrainingTab()
-        self.tabs.addTab(self.samplingTab, "Training")
+        self.trainingTab = TrainingTab()
+        self.tabs.addTab(self.trainingTab, "Training")
 
         # Create the tab for sampling
         self.samplingTab = SamplingTab()

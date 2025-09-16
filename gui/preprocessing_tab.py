@@ -4,15 +4,8 @@ from PyQt5.QtWidgets import QLabel, QTextEdit, QVBoxLayout, QWidget, QPushButton
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from backend.preprocess import main as preprocessMain
+from gui.utils import EmittingStream
 
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
 
 class PreprocessingTab(QWidget):
     def __init__(self):
@@ -33,7 +26,7 @@ class PreprocessingTab(QWidget):
         tab2_layout.addWidget(self.textEdit)
 
         # Sample button
-        self.startButton = QPushButton('Preprocess Data', self)
+        self.startButton = QPushButton("Preprocess Data", self)
         self.startButton.clicked.connect(self.on_preprocess_button_clicked)
         left_layout.addWidget(self.startButton)
 
@@ -66,6 +59,8 @@ class PreprocessingTab(QWidget):
         # Restore stdout
         sys.stdout = self.old_stdout
 
+
 # Don't forget to restore sys.stdout when the application exits
 import atexit
-atexit.register(lambda: sys.stdout.__setattr__('write', sys.__stdout__.write))
+
+atexit.register(lambda: sys.stdout.__setattr__("write", sys.__stdout__.write))

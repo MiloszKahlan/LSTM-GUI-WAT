@@ -1,21 +1,22 @@
 import sys
 import threading
-from PyQt5.QtWidgets import QLabel, QLineEdit, QTextEdit, QVBoxLayout, QHBoxLayout, QWidget, QPushButton
+from PyQt5.QtWidgets import (
+    QLabel,
+    QLineEdit,
+    QTextEdit,
+    QVBoxLayout,
+    QHBoxLayout,
+    QWidget,
+    QPushButton,
+)
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from backend.train import train as trainMain
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
+from gui.utils import EmittingStream
 
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
 
 class TrainingTab(QWidget):
     def __init__(self):
@@ -44,7 +45,9 @@ class TrainingTab(QWidget):
 
         # Add input fields to the layout
         input_layout = QVBoxLayout()
-        input_layout.addWidget(QLabel("Output units (vocabulary size from mapping.json):"))
+        input_layout.addWidget(
+            QLabel("Output units (vocabulary size from mapping.json):")
+        )
         input_layout.addWidget(self.output_units)
         input_layout.addWidget(QLabel("LSTM Size:"))
         input_layout.addWidget(self.lstm_size)
@@ -55,11 +58,11 @@ class TrainingTab(QWidget):
         left_layout.addLayout(input_layout)
 
         # Start and Stop buttons
-        self.startButton = QPushButton('Start', self)
+        self.startButton = QPushButton("Start", self)
         self.startButton.clicked.connect(self.on_start_button_clicked)
         left_layout.addWidget(self.startButton)
 
-        self.stopButton = QPushButton('Stop', self)
+        self.stopButton = QPushButton("Stop", self)
         self.stopButton.clicked.connect(self.on_stop_button_clicked)
         left_layout.addWidget(self.stopButton)
 
@@ -115,7 +118,13 @@ class TrainingTab(QWidget):
 
         sys.stdout = self.stdout_stream
         try:
-            trainMain(output_units=output_units, num_units=lstm_size, epochs=max_epochs, stop_flag=self.stop_flag, update_plots_callback=self.update_plots)
+            trainMain(
+                output_units=output_units,
+                num_units=lstm_size,
+                epochs=max_epochs,
+                stop_flag=self.stop_flag,
+                update_plots_callback=self.update_plots,
+            )
         finally:
             sys.stdout = self.old_stdout
 
@@ -125,20 +134,36 @@ class TrainingTab(QWidget):
         self.val_losses.append(val_loss)
         self.val_accuracies.append(val_accuracy)
 
-        self.plot_metrics(self.train_fig, self.train_canvas, "Training Metrics", "Loss", "Accuracy", self.train_losses, self.train_accuracies)
-        self.plot_metrics(self.val_fig, self.val_canvas, "Validation Metrics", "Loss", "Accuracy", self.val_losses, self.val_accuracies)
+        self.plot_metrics(
+            self.train_fig,
+            self.train_canvas,
+            "Training Metrics",
+            "Loss",
+            "Accuracy",
+            self.train_losses,
+            self.train_accuracies,
+        )
+        self.plot_metrics(
+            self.val_fig,
+            self.val_canvas,
+            "Validation Metrics",
+            "Loss",
+            "Accuracy",
+            self.val_losses,
+            self.val_accuracies,
+        )
 
     def plot_metrics(self, fig, canvas, title, ylabel1, ylabel2, losses, accuracies):
         fig.clear()
         ax1 = fig.add_subplot(111)
         ax2 = ax1.twinx()
 
-        ax1.plot(losses, 'g-')
-        ax2.plot(accuracies, 'b-')
+        ax1.plot(losses, "g-")
+        ax2.plot(accuracies, "b-")
 
-        ax1.set_xlabel('Epochs')
-        ax1.set_ylabel(ylabel1, color='g')
-        ax2.set_ylabel(ylabel2, color='b')
+        ax1.set_xlabel("Epochs")
+        ax1.set_ylabel(ylabel1, color="g")
+        ax2.set_ylabel(ylabel2, color="b")
 
         ax1.set_title(title)
         canvas.draw()
@@ -147,6 +172,8 @@ class TrainingTab(QWidget):
         # Restore stdout
         sys.stdout = self.old_stdout
 
+
 # Don't forget to restore sys.stdout when the application exits
 import atexit
-atexit.register(lambda: sys.stdout.__setattr__('write', sys.__stdout__.write))
+
+atexit.register(lambda: sys.stdout.__setattr__("write", sys.__stdout__.write))

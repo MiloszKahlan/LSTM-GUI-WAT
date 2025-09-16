@@ -12,14 +12,14 @@ MAPPING_PATH = "data/mapping.json"
 SEQUENCE_LENGTH = 64
 # durations are expressed in quarter length
 ACCEPTABLE_DURATIONS = [
-    0.25, # 16th note
-    0.5, # 8th note
+    0.25,  # 16th note
+    0.5,  # 8th note
     0.75,
-    1.0, # quarter note
+    1.0,  # quarter note
     1.5,
-    2, # half note
+    2,  # half note
     3,
-    4 # whole note
+    4,  # whole note
 ]
 
 
@@ -100,7 +100,7 @@ def encode_song(song, time_step=0.25):
 
         # handle notes
         if isinstance(event, m21.note.Note):
-            symbol = event.pitch.midi # 60
+            symbol = event.pitch.midi  # 60
         # handle rests
         elif isinstance(event, m21.note.Rest):
             symbol = "r"
@@ -226,36 +226,6 @@ def convert_songs_to_int(songs):
     return int_songs
 
 
-def generate_training_sequences(sequence_length):
-    """Create input and output data samples for training. Each sample is a sequence.
-
-    :param sequence_length (int): Length of each sequence. With a quantisation at 16th notes, 64 notes equates to 4 bars
-
-    :return inputs (ndarray): Training inputs
-    :return targets (ndarray): Training targets
-    """
-
-    # load songs and map them to int
-    songs = load(SINGLE_FILE_DATASET)
-    int_songs = convert_songs_to_int(songs)
-
-    inputs = []
-    targets = []
-
-    # generate the training sequences
-    num_sequences = len(int_songs) - sequence_length
-    for i in range(num_sequences):
-        inputs.append(int_songs[i:i+sequence_length])
-        targets.append(int_songs[i+sequence_length])
-
-    # one-hot encode the sequences
-    vocabulary_size = len(set(int_songs))
-    # inputs size: (# of sequences, sequence length, vocabulary size)
-    inputs = keras.utils.to_categorical(inputs, num_classes=vocabulary_size)
-    targets = np.array(targets)
-
-    print(f"There are {len(inputs)} sequences.")
-
 def generate_training_sequences(sequence_length, test_size=0.2):
     """Create input and output data samples for training and validation. Each sample is a sequence.
 
@@ -278,8 +248,8 @@ def generate_training_sequences(sequence_length, test_size=0.2):
     # generate the training sequences
     num_sequences = len(int_songs) - sequence_length
     for i in range(num_sequences):
-        inputs.append(int_songs[i:i+sequence_length])
-        targets.append(int_songs[i+sequence_length])
+        inputs.append(int_songs[i : i + sequence_length])
+        targets.append(int_songs[i + sequence_length])
 
     # one-hot encode the sequences
     vocabulary_size = len(set(int_songs))
@@ -287,9 +257,13 @@ def generate_training_sequences(sequence_length, test_size=0.2):
     targets = np.array(targets)
 
     # Split into training and validation sets
-    x_train, x_val, y_train, y_val = train_test_split(inputs, targets, test_size=test_size, random_state=42)
+    x_train, x_val, y_train, y_val = train_test_split(
+        inputs, targets, test_size=test_size, random_state=42
+    )
 
-    print(f"There are {len(x_train)} training sequences and {len(x_val)} validation sequences.")
+    print(
+        f"There are {len(x_train)} training sequences and {len(x_val)} validation sequences."
+    )
 
     return x_train, x_val, y_train, y_val
 
@@ -298,10 +272,8 @@ def main():
     preprocess(KERN_DATASET_PATH)
     songs = create_single_file_dataset(SAVE_DIR, SINGLE_FILE_DATASET, SEQUENCE_LENGTH)
     create_mapping(songs, MAPPING_PATH)
-    #inputs, targets = generate_training_sequences(SEQUENCE_LENGTH)
+    # inputs, targets = generate_training_sequences(SEQUENCE_LENGTH)
 
 
 if __name__ == "__main__":
     main()
-
-

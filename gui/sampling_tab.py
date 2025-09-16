@@ -1,24 +1,23 @@
 import sys
 import threading
-from PyQt5.QtWidgets import QLabel, QLineEdit, QTextEdit, QVBoxLayout, QWidget, QPushButton
+from PyQt5.QtWidgets import (
+    QLabel,
+    QLineEdit,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+    QPushButton,
+)
 from PyQt5.QtCore import pyqtSlot, QObject, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from backend.melodygenerator import MelodyGenerator
 from backend.melodygenerator import SEQUENCE_LENGTH
+from gui.utils import EmittingStream
 
-class EmittingStream(QObject):
-    textWritten = pyqtSignal(str)
-
-    def write(self, text):
-        self.textWritten.emit(str(text))
-
-    def flush(self):
-        pass
 
 class SamplingTab(QWidget):
     def __init__(self):
         super().__init__()
-        
 
         # Layout for the tab
         tab_layout = QVBoxLayout(self)
@@ -49,7 +48,7 @@ class SamplingTab(QWidget):
         tab_layout.addLayout(input_layout)
 
         # Sample button
-        self.startButton = QPushButton('Generate', self)
+        self.startButton = QPushButton("Generate", self)
         self.startButton.clicked.connect(self.on_generate_button_clicked)
         left_layout.addWidget(self.startButton)
 
@@ -74,7 +73,9 @@ class SamplingTab(QWidget):
         temperature = float(self.temperature.text())
 
         # Start a thread to run the melody generation
-        self.thread = threading.Thread(target=self.run_generate_melody, args=(seed, num_steps, temperature))
+        self.thread = threading.Thread(
+            target=self.run_generate_melody, args=(seed, num_steps, temperature)
+        )
         self.thread.start()
 
     def run_generate_melody(self, seed, num_steps, temperature):
@@ -91,6 +92,8 @@ class SamplingTab(QWidget):
         # Restore stdout
         sys.stdout = self.old_stdout
 
+
 # Don't forget to restore sys.stdout when the application exits
 import atexit
-atexit.register(lambda: sys.stdout.__setattr__('write', sys.__stdout__.write))
+
+atexit.register(lambda: sys.stdout.__setattr__("write", sys.__stdout__.write))
